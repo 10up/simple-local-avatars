@@ -35,8 +35,7 @@ Session.vim
 Thumbs.db
 Desktop.ini
 
-# Cypress
-tests/cypress/screenshots
-tests/cypress/videos
-tests/cypress/downloads
-tests/cypress/reports
+# Tests
+/artifacts
+.wp-env.test.override.json
+/tests/.phpunit.result.cache
