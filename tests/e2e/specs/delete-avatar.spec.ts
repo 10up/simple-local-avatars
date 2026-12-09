@@ -10,7 +10,10 @@ import { getAvatar, setAvatar, uploadAvatarImage } from '../utils/helpers';
 
 test.describe( 'Delete avatar', () => {
 	test.beforeEach( async ( { requestUtils } ) => {
-		await setAvatar( requestUtils, await uploadAvatarImage( requestUtils ) );
+		await setAvatar(
+			requestUtils,
+			await uploadAvatarImage( requestUtils )
+		);
 	} );
 
 	test( 'admin can remove their avatar', async ( {

@@ -32,13 +32,17 @@ test.describe( 'Default avatar', () => {
 		const modal = page.getByRole( 'dialog' );
 		await modal.getByRole( 'tab', { name: 'Media Library' } ).click();
 		await modal.getByRole( 'checkbox', { name: 'icon-256x256' } ).click();
-		await modal.getByRole( 'button', { name: 'Select', exact: true } ).click();
+		await modal
+			.getByRole( 'button', { name: 'Select', exact: true } )
+			.click();
 
 		await page.locator( '#avatar_simple_local_avatar' ).check();
 		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
 		await expect( page.getByText( 'Settings saved.' ) ).toBeVisible();
 
-		await expect( page.locator( '#avatar_simple_local_avatar' ) ).toBeChecked();
+		await expect(
+			page.locator( '#avatar_simple_local_avatar' )
+		).toBeChecked();
 		await expect(
 			page.locator( '#simple-local-avatar-file-id' )
 		).toHaveValue( String( attachmentId ) );

@@ -25,7 +25,10 @@ test.describe( 'Avatar on the front end', () => {
 			path: '/wp/v2/users/me',
 			data: { description: 'Admin bio' },
 		} );
-		await setAvatar( requestUtils, await uploadAvatarImage( requestUtils ) );
+		await setAvatar(
+			requestUtils,
+			await uploadAvatarImage( requestUtils )
+		);
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
