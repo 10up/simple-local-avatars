@@ -1,4 +1,4 @@
-/* eslint-disable no-undef, eqeqeq, no-use-before-define */
+/* eslint-disable no-undef */
 
 let simple_local_avatar_frame;
 let avatar_spinner;
@@ -11,16 +11,16 @@ let avatar_blob;
 let current_avatar;
 let avatar_working = false;
 
-jQuery(document).ready(function ($) {
-	avatar_input = $('#simple-local-avatar');
-	avatar_preview = $('#simple-local-avatar-photo img');
-	current_avatar = avatar_preview.attr('src');
-	avatar_ratings = $('#simple-local-avatar-ratings');
-	avatar_container = $('#simple-local-avatar-photo');
-	$('#simple-local-avatar-media').on('click', function (event) {
+jQuery( document ).ready( function ( $ ) {
+	avatar_input = $( '#simple-local-avatar' );
+	avatar_preview = $( '#simple-local-avatar-photo img' );
+	current_avatar = avatar_preview.attr( 'src' );
+	avatar_ratings = $( '#simple-local-avatar-ratings' );
+	avatar_container = $( '#simple-local-avatar-photo' );
+	$( '#simple-local-avatar-media' ).on( 'click', function ( event ) {
 		event.preventDefault();
 
-		if (avatar_working) {
+		if ( avatar_working ) {
 			return;
 		}
 
@@ -44,159 +44,190 @@ jQuery(document).ready(function ($) {
 		 * simple_local_avatar_frame.setState('library');
 		 * simple_local_avatar_frame.open();
 		 */
-		simple_local_avatar_frame = wp.media({
+		simple_local_avatar_frame = wp.media( {
 			button: {
 				text: i10n_SimpleLocalAvatars.selectCrop, // l10n.selectAndCrop,
 				close: false,
 			},
 			states: [
-				new wp.media.controller.Library({
+				new wp.media.controller.Library( {
 					title: i10n_SimpleLocalAvatars.selectCrop, // l10n.selectAndCrop,
-					library: wp.media.query({ type: 'image' }),
+					library: wp.media.query( { type: 'image' } ),
 					multiple: false, // We set multiple to false so only get one image from the uploader
 					date: false,
 					priority: 20,
 					suggestedWidth: 200,
 					suggestedHeight: 200,
-				}),
-				new wp.media.controller.CustomizeImageCropper({
-					imgSelectOptions: simple_local_avatar_calculate_image_select_options,
+				} ),
+				new wp.media.controller.CustomizeImageCropper( {
+					imgSelectOptions:
+						simple_local_avatar_calculate_image_select_options,
 					control: cropControl,
-				}),
+				} ),
 			],
-		});
+		} );
 
 		/**
 		 * After the image has been cropped, apply the cropped image data to the setting
 		 *
-		 * @param {object} croppedImage Cropped attachment data.
+		 * @param {Object} croppedImage Cropped attachment data.
 		 */
-		simple_local_avatar_frame.on('cropped', function (croppedImage) {
+		simple_local_avatar_frame.on( 'cropped', function ( croppedImage ) {
 			const { url } = croppedImage;
 			const attachmentId = croppedImage.id;
 			const w = croppedImage.width;
 			const h = croppedImage.height;
 
-			simple_local_avatar_set_image_from_url(url, attachmentId, w, h);
-		});
+			simple_local_avatar_set_image_from_url( url, attachmentId, w, h );
+		} );
 
 		/**
 		 * If cropping was skipped, apply the image data directly to the setting.
 		 */
-		simple_local_avatar_frame.on('skippedcrop', function (selection) {
-			const url = selection.get('url');
-			const w = selection.get('width');
-			const h = selection.get('height');
+		simple_local_avatar_frame.on( 'skippedcrop', function ( selection ) {
+			const url = selection.get( 'url' );
+			const w = selection.get( 'width' );
+			const h = selection.get( 'height' );
 
-			simple_local_avatar_set_image_from_url(url, selection.id, w, h);
-		});
+			simple_local_avatar_set_image_from_url( url, selection.id, w, h );
+		} );
 
 		/**
 		 * After an image is selected in the media modal, switch to the cropper
 		 * state if the image isn't the right size.
 		 */
-		simple_local_avatar_frame.on('select', function () {
+		simple_local_avatar_frame.on( 'select', function () {
 			const avatarAttachment = simple_local_avatar_frame
 				.state()
-				.get('selection')
+				.get( 'selection' )
 				.first()
 				.toJSON();
 
 			if (
 				cropControl.params.width === avatarAttachment.width &&
 				cropControl.params.height === avatarAttachment.height &&
-				!cropControl.params.flex_width &&
-				!cropControl.params.flex_height
+				! cropControl.params.flex_width &&
+				! cropControl.params.flex_height
 			) {
 				avatarAttachment.dst_width = avatarAttachment.width;
 				avatarAttachment.dst_height = avatarAttachment.height;
-				simple_local_avatar_set_image_from_attachment(avatarAttachment);
+				simple_local_avatar_set_image_from_attachment(
+					avatarAttachment
+				);
 				simple_local_avatar_frame.close();
 			} else {
-				simple_local_avatar_frame.setState('cropper');
+				simple_local_avatar_frame.setState( 'cropper' );
 			}
-		});
+		} );
 
 		simple_local_avatar_frame.open();
-	});
+	} );
 
 	/**
 	 * If the Local Avatar is removed and set to the  default one
 	 */
-	$('#simple-local-avatar-remove').on('click', function (event) {
+	$( '#simple-local-avatar-remove' ).on( 'click', function ( event ) {
 		event.preventDefault();
 
-		if (avatar_working) return;
+		if ( avatar_working ) {
+			return;
+		}
 
-		avatar_lock('lock');
-		$.get(i10n_SimpleLocalAvatars.ajaxurl, {
+		avatar_lock( 'lock' );
+		$.get( i10n_SimpleLocalAvatars.ajaxurl, {
 			action: 'remove_simple_local_avatar',
 			user_id: i10n_SimpleLocalAvatars.user_id,
 			_wpnonce: i10n_SimpleLocalAvatars.deleteNonce,
-		})
-			.done(function (data) {
-				if (data !== '') {
+		} )
+			.done( function ( data ) {
+				if ( data !== '' ) {
 					avatar_container.innerHTML = data;
-					$('#simple-local-avatar-remove').hide();
+					$( '#simple-local-avatar-remove' ).hide();
 					avatar_ratings.disabled = true;
 				}
-			})
-			.always(function () {
-				avatar_lock('unlock');
-			});
-	});
+			} )
+			.always( function () {
+				avatar_lock( 'unlock' );
+			} );
+	} );
 
 	/**
 	 * Update the Local Avatar image
 	 */
-	avatar_input.on('change', function (event) {
-		avatar_preview.attr('srcset', '');
-		avatar_preview.attr('height', 'auto');
-		URL.revokeObjectURL(avatar_blob);
-		if (event.target.files.length > 0) {
-			avatar_blob = URL.createObjectURL(event.target.files[0]);
-			avatar_preview.attr('src', avatar_blob);
+	avatar_input.on( 'change', function ( event ) {
+		avatar_preview.attr( 'srcset', '' );
+		avatar_preview.attr( 'height', 'auto' );
+		URL.revokeObjectURL( avatar_blob );
+		if ( event.target.files.length > 0 ) {
+			avatar_blob = URL.createObjectURL( event.target.files[ 0 ] );
+			avatar_preview.attr( 'src', avatar_blob );
 		} else {
-			avatar_preview.attr('src', current_avatar);
+			avatar_preview.attr( 'src', current_avatar );
 		}
-	});
+	} );
 
-	$( document.getElementById('simple-local-avatars-migrate-from-wp-user-avatar') ).on( 'click', function(event) {
+	$(
+		document.getElementById(
+			'simple-local-avatars-migrate-from-wp-user-avatar'
+		)
+	).on( 'click', function ( event ) {
 		event.preventDefault();
-		jQuery.post( i10n_SimpleLocalAvatars.ajaxurl, { action: 'migrate_from_wp_user_avatar', migrateFromWpUserAvatarNonce: i10n_SimpleLocalAvatars.migrateFromWpUserAvatarNonce } )
-			.always( function() {
-				$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').empty();
-				$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').text(i10n_SimpleLocalAvatars.migrateFromWpUserAvatarProgress);
-			})
-			.done( function( response ) {
-				$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').empty();
-				const data = $.parseJSON(response);
+		jQuery
+			.post( i10n_SimpleLocalAvatars.ajaxurl, {
+				action: 'migrate_from_wp_user_avatar',
+				migrateFromWpUserAvatarNonce:
+					i10n_SimpleLocalAvatars.migrateFromWpUserAvatarNonce,
+			} )
+			.always( function () {
+				$(
+					'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+				).empty();
+				$(
+					'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+				).text(
+					i10n_SimpleLocalAvatars.migrateFromWpUserAvatarProgress
+				);
+			} )
+			.done( function ( response ) {
+				$(
+					'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+				).empty();
+				const data = $.parseJSON( response );
 				const count = data.count;
 				if ( 0 === count ) {
-					$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').text(
+					$(
+						'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+					).text(
 						i10n_SimpleLocalAvatars.migrateFromWpUserAvatarFailure
 					);
 				}
 				if ( count > 0 ) {
-					$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').text(
-						i10n_SimpleLocalAvatars.migrateFromWpUserAvatarSuccess + ': ' + count
+					$(
+						'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+					).text(
+						i10n_SimpleLocalAvatars.migrateFromWpUserAvatarSuccess +
+							': ' +
+							count
 					);
 				}
-				setTimeout(function() {
-					$('.simple-local-avatars-migrate-from-wp-user-avatar-progress').empty();
-				}, 5000);
-			});
-	});
+				setTimeout( function () {
+					$(
+						'.simple-local-avatars-migrate-from-wp-user-avatar-progress'
+					).empty();
+				}, 5000 );
+			} );
+	} );
 
 	// Cache the button.
 	const $clearCacheBtn = $( '#clear_cache_btn' );
 	const $clearCacheMessage = $( '#clear_cache_message' );
-	const $simpleLocalAvatarDefault = $('#simple-local-avatar-default');
-	const $simpleLocalAvatarFileUrl = $('#simple-local-avatar-file-url');
-	const $simpleLocalAvatarFileId = $('#simple-local-avatar-file-id');
+	const $simpleLocalAvatarDefault = $( '#simple-local-avatar-default' );
+	const $simpleLocalAvatarFileUrl = $( '#simple-local-avatar-file-url' );
+	const $simpleLocalAvatarFileId = $( '#simple-local-avatar-file-id' );
 
 	// Spinner button.
-	const spinnerButton = '<span class="spinner is-active" style="margin-left:5px;margin-right:0;"></span>';
+	const spinnerButton =
+		'<span class="spinner is-active" style="margin-left:5px;margin-right:0;"></span>';
 
 	// Bind events.
 	$clearCacheBtn.on( 'click', function ( e ) {
@@ -218,7 +249,7 @@ jQuery(document).ready(function ($) {
 	/**
 	 * Process steps.
 	 *
-	 * @param {Number} step For batch wise updates.
+	 * @param {number} step For batch wise updates.
 	 * @param {Object} data Data to pass to ajax request.
 	 */
 	function processStep( step, data ) {
@@ -239,12 +270,16 @@ jQuery(document).ready(function ($) {
 					}
 					return false;
 				} else {
-					$clearCacheMessage.text( i10n_SimpleLocalAvatars.clearCacheError );
+					$clearCacheMessage.text(
+						i10n_SimpleLocalAvatars.clearCacheError
+					);
 					removeSpinner();
 				}
 			},
 			error: function () {
-				$clearCacheMessage.text( i10n_SimpleLocalAvatars.clearCacheError );
+				$clearCacheMessage.text(
+					i10n_SimpleLocalAvatars.clearCacheError
+				);
 				removeSpinner();
 			},
 		} );
@@ -253,68 +288,88 @@ jQuery(document).ready(function ($) {
 	/**
 	 * Default avatar upload field listener in Settings -> Discussions.
 	 */
-	$simpleLocalAvatarDefault.click(function(e) {
+	$simpleLocalAvatarDefault.click( function ( e ) {
 		e.preventDefault();
-		var _this = $(this);
-		var image = wp.media({
-			title: i10n_SimpleLocalAvatars.insertMediaTitle,
-			multiple: false,
-			library : {
-				type : 'image',
-			}
-		}).open()
-			.on('select', function(e){
+		var _this = $( this );
+		var image = wp
+			.media( {
+				title: i10n_SimpleLocalAvatars.insertMediaTitle,
+				multiple: false,
+				library: {
+					type: 'image',
+				},
+			} )
+			.open()
+			.on( 'select', function ( e ) {
 				// This will return the selected image from the Media Uploader, the result is an object
-				var uploaded_image = image.state().get('selection').first();
+				var uploaded_image = image.state().get( 'selection' ).first();
 				uploaded_image = uploaded_image.toJSON();
 				var avatar_preview = uploaded_image?.sizes?.thumbnail?.url;
 				if ( 'undefined' === typeof avatar_preview ) {
 					avatar_preview = uploaded_image.url;
 				}
-				var simpleDefaultAvatarImg = _this.parent().find('img.avatar');
+				var simpleDefaultAvatarImg = _this
+					.parent()
+					.find( 'img.avatar' );
 				simpleDefaultAvatarImg.show();
 				simpleDefaultAvatarImg.attr( 'src', avatar_preview );
 				simpleDefaultAvatarImg.attr( 'srcset', avatar_preview );
-				$simpleLocalAvatarFileUrl.val(avatar_preview);
-				$simpleLocalAvatarFileId.val(uploaded_image.id);
-			});
-	});
+				$simpleLocalAvatarFileUrl.val( avatar_preview );
+				$simpleLocalAvatarFileId.val( uploaded_image.id );
+			} );
+	} );
 
-	if ( $simpleLocalAvatarFileUrl.length && $simpleLocalAvatarFileUrl.val() !== '' ) {
-		var $simpleDefaultAvatarImg = $simpleLocalAvatarFileUrl.parent().find('img.avatar');
-		$simpleDefaultAvatarImg.attr('src', $simpleLocalAvatarFileUrl.val());
-		$simpleDefaultAvatarImg.attr('srcset', $simpleLocalAvatarFileUrl.val());
+	if (
+		$simpleLocalAvatarFileUrl.length &&
+		$simpleLocalAvatarFileUrl.val() !== ''
+	) {
+		var $simpleDefaultAvatarImg = $simpleLocalAvatarFileUrl
+			.parent()
+			.find( 'img.avatar' );
+		$simpleDefaultAvatarImg.attr( 'src', $simpleLocalAvatarFileUrl.val() );
+		$simpleDefaultAvatarImg.attr(
+			'srcset',
+			$simpleLocalAvatarFileUrl.val()
+		);
 	}
 
 	if ( '' === $simpleLocalAvatarFileId.val() ) {
-		$simpleLocalAvatarFileId.parent().find('img.avatar').hide();
+		$simpleLocalAvatarFileId.parent().find( 'img.avatar' ).hide();
 	}
-});
+} );
 
 /**
  * Lock or unlock the avatar editing
  * @param {string} lock_or_unlock
  */
-function avatar_lock(lock_or_unlock) {
-	if (undefined === avatar_spinner) {
-		avatar_ratings = document.getElementById('simple-local-avatar-ratings');
-		avatar_spinner = jQuery(document.getElementById('simple-local-avatar-spinner'));
-		avatar_container = document.getElementById('simple-local-avatar-photo');
-		avatar_form_button = jQuery(avatar_ratings).closest('form').find('input[type=submit]');
+function avatar_lock( lock_or_unlock ) {
+	if ( undefined === avatar_spinner ) {
+		avatar_ratings = document.getElementById(
+			'simple-local-avatar-ratings'
+		);
+		avatar_spinner = jQuery(
+			document.getElementById( 'simple-local-avatar-spinner' )
+		);
+		avatar_container = document.getElementById(
+			'simple-local-avatar-photo'
+		);
+		avatar_form_button = jQuery( avatar_ratings )
+			.closest( 'form' )
+			.find( 'input[type=submit]' );
 	}
 
-	if (lock_or_unlock === 'unlock') {
+	if ( lock_or_unlock === 'unlock' ) {
 		avatar_working = false;
-		avatar_form_button.removeAttr('disabled');
+		avatar_form_button.removeAttr( 'disabled' );
 		avatar_spinner.hide();
 		if ( avatar_spinner.hasClass( 'is-active' ) ) {
 			avatar_spinner.removeClass( 'is-active' );
 		}
 	} else {
 		avatar_working = true;
-		avatar_form_button.attr('disabled', 'disabled');
+		avatar_form_button.attr( 'disabled', 'disabled' );
 		avatar_spinner.show();
-		jQuery(avatar_container).html( avatar_spinner );
+		jQuery( avatar_container ).html( avatar_spinner );
 		if ( ! avatar_spinner.hasClass( 'is-active' ) ) {
 			avatar_spinner.addClass( 'is-active' );
 		}
@@ -326,28 +381,31 @@ function avatar_lock(lock_or_unlock) {
  * control-specific data, to be fed to the imgAreaSelect plugin in
  * wp.media.view.Cropper
  *
- * @param {wp.media.model.Attachment} attachment
+ * @param {wp.media.model.Attachment}   attachment
  * @param {wp.media.controller.Cropper} controller
- * @returns {object} Options
+ * @return {Object} Options
  */
-function simple_local_avatar_calculate_image_select_options(attachment, controller) {
-	const control = controller.get('control');
+function simple_local_avatar_calculate_image_select_options(
+	attachment,
+	controller
+) {
+	const control = controller.get( 'control' );
 
-	const realWidth = attachment.get('width');
-	const realHeight = attachment.get('height');
+	const realWidth = attachment.get( 'width' );
+	const realHeight = attachment.get( 'height' );
 
-	let xInit = parseInt(control.params.width, 10);
-	let yInit = parseInt(control.params.height, 10);
+	let xInit = parseInt( control.params.width, 10 );
+	let yInit = parseInt( control.params.height, 10 );
 
 	const ratio = xInit / yInit;
 
 	// Enable skip cropping button.
-	controller.set('canSkipCrop', true);
+	controller.set( 'canSkipCrop', true );
 
 	const xImg = xInit;
 	const yImg = yInit;
 
-	if (realWidth / realHeight > ratio) {
+	if ( realWidth / realHeight > ratio ) {
 		yInit = realHeight;
 		xInit = yInit * ratio;
 	} else {
@@ -355,8 +413,8 @@ function simple_local_avatar_calculate_image_select_options(attachment, controll
 		yInit = xInit / ratio;
 	}
 
-	const x1 = (realWidth - xInit) / 2;
-	const y1 = (realHeight - yInit) / 2;
+	const x1 = ( realWidth - xInit ) / 2;
+	const y1 = ( realHeight - yInit ) / 2;
 
 	return {
 		handles: true,
@@ -371,7 +429,7 @@ function simple_local_avatar_calculate_image_select_options(attachment, controll
 		y1,
 		x2: xInit + x1,
 		y2: yInit + y1,
-		aspectRatio: `${xInit}:${yInit}`,
+		aspectRatio: `${ xInit }:${ yInit }`,
 	};
 }
 
@@ -385,70 +443,75 @@ function simple_local_avatar_calculate_image_select_options(attachment, controll
  * @param {number} width
  * @param {number} height
  */
-function simple_local_avatar_set_image_from_url(url, attachmentId, width, height) {
+function simple_local_avatar_set_image_from_url(
+	url,
+	attachmentId,
+	width,
+	height
+) {
 	const data = {};
 
 	data.url = url;
 	data.thumbnail_url = url;
 	data.timestamp = _.now();
 
-	if (attachmentId) {
+	if ( attachmentId ) {
 		data.attachment_id = attachmentId;
 	}
 
-	if (width) {
+	if ( width ) {
 		data.width = width;
 	}
 
-	if (height) {
+	if ( height ) {
 		data.height = height;
 	}
 
-	avatar_lock('lock');
+	avatar_lock( 'lock' );
 	jQuery
-		.post(i10n_SimpleLocalAvatars.ajaxurl, {
+		.post( i10n_SimpleLocalAvatars.ajaxurl, {
 			action: 'assign_simple_local_avatar_media',
 			media_id: attachmentId,
 			user_id: i10n_SimpleLocalAvatars.user_id,
 			_wpnonce: i10n_SimpleLocalAvatars.mediaNonce,
-		})
-		.done(function (data) {
-			if (data !== '') {
+		} )
+		.done( function ( data ) {
+			if ( data !== '' ) {
 				avatar_container.innerHTML = data;
-				jQuery('#simple-local-avatar-remove').show();
+				jQuery( '#simple-local-avatar-remove' ).show();
 				avatar_ratings.disabled = false;
 			}
-		})
-		.always(function () {
-			avatar_lock('unlock');
-		});
+		} )
+		.always( function () {
+			avatar_lock( 'unlock' );
+		} );
 }
 
 /**
  * Set the avatar image, once it is selected from the media library.
  *
- * @param {object} attachment
+ * @param {Object} attachment
  */
-function simple_local_avatar_set_image_from_attachment(attachment) {
-	avatar_lock('lock');
+function simple_local_avatar_set_image_from_attachment( attachment ) {
+	avatar_lock( 'lock' );
 	jQuery
-		.post(i10n_SimpleLocalAvatars.ajaxurl, {
+		.post( i10n_SimpleLocalAvatars.ajaxurl, {
 			action: 'assign_simple_local_avatar_media',
 			media_id: attachment.id,
 			user_id: i10n_SimpleLocalAvatars.user_id,
 			_wpnonce: i10n_SimpleLocalAvatars.mediaNonce,
-		})
-		.done(function (data) {
-			if (data !== '') {
+		} )
+		.done( function ( data ) {
+			if ( data !== '' ) {
 				avatar_container.innerHTML = data;
-				jQuery('#simple-local-avatar-remove').show();
+				jQuery( '#simple-local-avatar-remove' ).show();
 				avatar_ratings.disabled = false;
-				avatar_lock('unlock');
+				avatar_lock( 'unlock' );
 			}
-		})
-		.always(function () {
-			avatar_lock('unlock');
-		});
+		} )
+		.always( function () {
+			avatar_lock( 'unlock' );
+		} );
 }
 
-/* eslint-enable no-undef, eqeqeq, no-use-before-define */
+/* eslint-enable no-undef */
