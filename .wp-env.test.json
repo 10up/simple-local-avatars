@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"testsEnvironment": false,
+	"port": 8889,
+	"core": null,
+	"plugins": [ "." ],
+	"themes": [ "https://downloads.wordpress.org/theme/twentytwentyone.zip" ],
+	"config": {
+		"FS_METHOD": "direct",
+		"WP_DEBUG": true
+	},
+	"mappings": {
+		"/wp-content/plugins/simple-local-avatars": "."
+	}
+}

@@ -1,15 +1,12 @@
 {
-  "plugins": [
-    "."
-  ],
-  "themes": [
-    "https://downloads.wordpress.org/theme/twentytwentyone.zip"
-  ],
-  "env": {
-    "tests": {
-      "mappings": {
-        "wp-cli.yml": "./tests/bin/wp-cli.yml"
-      }
-    }
-  }
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"testsEnvironment": false,
+	"core": null,
+	"plugins": [ "." ],
+	"themes": [ "https://downloads.wordpress.org/theme/twentytwentyone.zip" ],
+	"config": {
+		"WP_DEVELOPMENT_MODE": "plugin",
+		"WP_ENVIRONMENT_TYPE": "development",
+		"WP_DEBUG": true
+	}
 }
