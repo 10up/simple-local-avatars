@@ -4,6 +4,9 @@
   "description": "Adds an avatar upload field to user profiles. Generates requested sizes on demand just like Gravatar!",
   "license": "GPL-2.0-or-later",
   "author": "10up <opensource@10up.com> (https://10up.com)",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "build": "wp-scripts build",
     "check-engines": "wp-scripts check-engines",
@@ -16,14 +19,16 @@
     "lint:pkg-json": "wp-scripts lint-pkg-json",
     "packages-update": "wp-scripts packages-update",
     "start": "wp-scripts start",
-    "test:e2e": "wp-scripts test-e2e",
+    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
+    "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-required",
+    "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-excluded",
     "test:unit": "wp-scripts test-unit-js",
-    "cypress:open": "cypress open --config-file tests/cypress/config.config.js",
-    "cypress:run": "cypress run --config-file tests/cypress/config.config.js",
     "env": "wp-env",
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
-    "postenv:start": "./tests/bin/initialize.sh"
+    "wp-env": "wp-env",
+    "wp-env:test": "wp-env --config=.wp-env.test.json"
   },
   "directories": {
     "test": "tests"
@@ -33,12 +38,9 @@
     "url": "git@github.com:10up/simple-local-avatars.git"
   },
   "devDependencies": {
-    "@10up/cypress-wp-utils": "^0.7.2",
-    "@wordpress/env": "^10.28.0",
-    "@wordpress/scripts": "^30.4.0",
-    "cypress": "^13.15.2",
-    "cypress-file-upload": "^5.0.8",
-    "cypress-mochawesome-reporter": "^3.8.2",
-    "mochawesome-json-to-md": "^0.7.2"
+    "@playwright/test": "1.65.1",
+    "@wordpress/e2e-test-utils-playwright": "3.3.0",
+    "@wordpress/env": "12.2.0",
+    "@wordpress/scripts": "37.3.0"
   }
 }

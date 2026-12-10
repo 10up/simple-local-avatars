@@ -3,9 +3,11 @@
 /.github
 /.husky
 /.wordpress-org
+/artifacts
 /assets
 /gulp-tasks
 /node_modules
+/release
 /tests
 
 # Files to ignore
@@ -22,6 +24,6 @@
 /package.json
 /package-lock.json
 /phpcs.xml
-/phpunit.xml
+/phpunit.xml.dist
 /README.md
 /webpack.config.js
