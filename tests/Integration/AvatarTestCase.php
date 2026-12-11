@@ -83,10 +83,6 @@ abstract class AvatarTestCase extends WP_UnitTestCase {
 	 */
 	protected function set_private( $instance, string $name, $value ): void {
 		$property = new ReflectionProperty( $instance, $name );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$property->setAccessible( true );
-		}
-
 		$property->setValue( $instance, $value );
 	}
 }
