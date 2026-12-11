@@ -62,6 +62,36 @@ class MigrationTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * The migration record is only read when migrating, so it isn't autoloaded.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_migrations_option_is_not_autoloaded(): void {
+		global $simple_local_avatars;
+
+		$user_id = self::factory()->user->create();
+		update_user_meta( $user_id, $this->wp_user_avatar_key(), self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) );
+		$simple_local_avatars->migrate_from_wp_user_avatar();
+
+		$this->assertArrayNotHasKey( 'simple_local_avatars_migrations', wp_load_alloptions() );
+	}
+
+	/**
+	 * A migration record saved as autoloaded by an earlier version stops being
+	 * autoloaded on the next admin request.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_admin_init_stops_autoloading_existing_migrations_option(): void {
+		global $simple_local_avatars;
+
+		update_option( 'simple_local_avatars_migrations', array( 'wp_user_avatar' => array( 1 ) ), true );
+		$simple_local_avatars->admin_init();
+
+		$this->assertArrayNotHasKey( 'simple_local_avatars_migrations', wp_load_alloptions() );
+	}
+
+	/**
 	 * Returns the main site's WP User Avatar meta key.
 	 *
 	 * @since x.x.x
