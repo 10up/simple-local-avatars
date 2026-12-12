@@ -42,6 +42,12 @@ class MigrationTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( $image_id, get_user_meta( $user_id, 'simple_local_avatar', true )['media_id'] );
 		$this->assertContains( $user_id, get_option( 'simple_local_avatars_migrations' )['wp_user_avatar'] );
 
+		// The migrations option is only read while migrating, so it must not
+		// be autoloaded on every request.
+		global $wpdb;
+		$autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s", 'simple_local_avatars_migrations' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$this->assertContains( $autoload, array( 'off', 'no' ) );
+
 		$this->assertSame( 0, $simple_local_avatars->migrate_from_wp_user_avatar(), 'Migrated users are not migrated again.' );
 	}
 
