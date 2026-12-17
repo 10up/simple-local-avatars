@@ -234,7 +234,7 @@ jQuery( document ).ready( function ( $ ) {
 		e.preventDefault();
 		$clearCacheBtn.addClass( 'disabled' );
 		$clearCacheBtn.append( spinnerButton );
-		var data = {
+		const data = {
 			action: 'sla_clear_user_cache',
 			nonce: i10n_SimpleLocalAvatars.cacheNonce,
 		};
@@ -257,9 +257,9 @@ jQuery( document ).ready( function ( $ ) {
 		$.ajax( {
 			url: i10n_SimpleLocalAvatars.ajaxurl,
 			dataType: 'json',
-			data: data,
+			data,
 			method: 'POST',
-			success: function ( response ) {
+			success( response ) {
 				if ( response.success ) {
 					if ( response.data.step === 'done' ) {
 						$clearCacheMessage.text( response.data.message );
@@ -269,14 +269,13 @@ jQuery( document ).ready( function ( $ ) {
 						processStep( parseInt( response.data.step, 10 ), data );
 					}
 					return false;
-				} else {
-					$clearCacheMessage.text(
-						i10n_SimpleLocalAvatars.clearCacheError
-					);
-					removeSpinner();
 				}
+				$clearCacheMessage.text(
+					i10n_SimpleLocalAvatars.clearCacheError
+				);
+				removeSpinner();
 			},
-			error: function () {
+			error() {
 				$clearCacheMessage.text(
 					i10n_SimpleLocalAvatars.clearCacheError
 				);
@@ -290,7 +289,7 @@ jQuery( document ).ready( function ( $ ) {
 	 */
 	$simpleLocalAvatarDefault.click( function ( e ) {
 		e.preventDefault();
-		var _this = $( this );
+		const _this = $( this );
 		var image = wp
 			.media( {
 				title: i10n_SimpleLocalAvatars.insertMediaTitle,
@@ -302,13 +301,13 @@ jQuery( document ).ready( function ( $ ) {
 			.open()
 			.on( 'select', function ( e ) {
 				// This will return the selected image from the Media Uploader, the result is an object
-				var uploaded_image = image.state().get( 'selection' ).first();
+				let uploaded_image = image.state().get( 'selection' ).first();
 				uploaded_image = uploaded_image.toJSON();
-				var avatar_preview = uploaded_image?.sizes?.thumbnail?.url;
+				let avatar_preview = uploaded_image?.sizes?.thumbnail?.url;
 				if ( 'undefined' === typeof avatar_preview ) {
 					avatar_preview = uploaded_image.url;
 				}
-				var simpleDefaultAvatarImg = _this
+				const simpleDefaultAvatarImg = _this
 					.parent()
 					.find( 'img.avatar' );
 				simpleDefaultAvatarImg.show();
@@ -323,7 +322,7 @@ jQuery( document ).ready( function ( $ ) {
 		$simpleLocalAvatarFileUrl.length &&
 		$simpleLocalAvatarFileUrl.val() !== ''
 	) {
-		var $simpleDefaultAvatarImg = $simpleLocalAvatarFileUrl
+		const $simpleDefaultAvatarImg = $simpleLocalAvatarFileUrl
 			.parent()
 			.find( 'img.avatar' );
 		$simpleDefaultAvatarImg.attr( 'src', $simpleLocalAvatarFileUrl.val() );

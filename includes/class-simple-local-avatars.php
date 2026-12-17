@@ -359,7 +359,7 @@ class Simple_Local_Avatars {
 	public function get_user_local_avatar( $user_id ) {
 		$local_avatars = get_user_meta( $user_id, $this->user_key, true );
 		if ( ! is_array( $local_avatars ) || empty( $local_avatars ) ) {
-			return [];
+			return array();
 		}
 		return $local_avatars;
 	}
@@ -450,7 +450,6 @@ class Simple_Local_Avatars {
 
 			// allow automatic rescaling to be turned off
 			if ( apply_filters( 'simple_local_avatars_dynamic_resize', true ) ) :
-
 				$upload_path = wp_upload_dir();
 
 				// get path for image by converting URL, unless its already been set, thanks to using media library approach
@@ -484,7 +483,6 @@ class Simple_Local_Avatars {
 
 				// save updated avatar sizes
 				update_user_meta( $user_id, $this->user_key, $local_avatars );
-
 			endif;
 		}
 
@@ -1152,7 +1150,6 @@ class Simple_Local_Avatars {
 			}
 
 			$this->assign_new_user_avatar( $avatar_id, $user_id );
-
 		endif;
 
 		// Handle ratings
@@ -1543,7 +1540,7 @@ class Simple_Local_Avatars {
 			$file_name     = $file_name_data['filename'];
 			$file_ext      = $file_name_data['extension'];
 			foreach ( $local_avatars as $local_avatars_key => $local_avatar_value ) {
-				if ( ! in_array( $local_avatars_key, [ 'media_id', 'full' ], true ) ) {
+				if ( ! in_array( $local_avatars_key, array( 'media_id', 'full' ), true ) ) {
 					$file_size_path = sprintf( '%1$s/%2$s-%3$sx%3$s.%4$s', $file_dir_name, $file_name, $local_avatars_key, $file_ext );
 					if ( ! file_exists( $file_size_path ) ) {
 						unset( $local_avatars[ $local_avatars_key ] );
