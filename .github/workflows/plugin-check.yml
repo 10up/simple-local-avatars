@@ -46,6 +46,12 @@ jobs:
         with:
           build-dir: plugin-package/${{ github.event.repository.name }}
           slug: simple-local-avatars
-          # The zip ships vendor/ (the Composer autoloader) but not composer.json, which .distignore leaves out.
+          # 10up-lib/ is the 10up/wp-compat-validation-tool Composer library, checked in its own repo.
+          exclude-directories: 10up-lib
+          # missing_composer_json_file: the zip ships vendor/ (the Composer autoloader) but not composer.json, which .distignore leaves out.
+          # readme_short_description_non_official_language: a false positive on the English short description.
+          # upgrade_notice_limit: the 2.1 upgrade notice predates the 300-character limit.
           ignore-codes: |
             missing_composer_json_file
+            readme_short_description_non_official_language
+            upgrade_notice_limit

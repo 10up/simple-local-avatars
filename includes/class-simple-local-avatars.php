@@ -991,7 +991,7 @@ class Simple_Local_Avatars {
 							<div id="simple-local-avatar-photo" class="image-container" style="width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
 								<?php
 								add_filter( 'pre_option_avatar_rating', '__return_empty_string' );     // ignore ratings here.
-								echo get_simple_local_avatar( $profileuser->ID );
+								echo get_simple_local_avatar( $profileuser->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 								remove_filter( 'pre_option_avatar_rating', '__return_empty_string' );
 								?>
 								<span class="spinner" id="simple-local-avatar-spinner"></span>
@@ -1120,7 +1120,7 @@ class Simple_Local_Avatars {
 	 */
 	public function edit_user_profile_update( $user_id ) {
 		// check nonces.
-		if ( empty( $_POST['_simple_local_avatar_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['_simple_local_avatar_nonce'] ), 'simple_local_avatar_nonce' ) ) {
+		if ( empty( $_POST['_simple_local_avatar_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['_simple_local_avatar_nonce'] ), 'simple_local_avatar_nonce' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 			return;
 		}
 
@@ -1215,7 +1215,7 @@ class Simple_Local_Avatars {
 	 * @return void
 	 */
 	public function action_remove_simple_local_avatar() {
-		if ( ! empty( $_GET['user_id'] ) && ! empty( $_GET['_wpnonce'] ) && wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ), 'remove_simple_local_avatar_nonce' ) ) {
+		if ( ! empty( $_GET['user_id'] ) && ! empty( $_GET['_wpnonce'] ) && wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ), 'remove_simple_local_avatar_nonce' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 			$user_id = (int) $_GET['user_id'];
 
 			if ( ! current_user_can( 'edit_user', $user_id ) ) {
@@ -1225,7 +1225,7 @@ class Simple_Local_Avatars {
 			$this->avatar_delete( $user_id );    // delete old images if successful.
 
 			if ( wp_doing_ajax() ) {
-				echo get_simple_local_avatar( $user_id );
+				echo get_simple_local_avatar( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 			}
 		}
 
@@ -1247,7 +1247,7 @@ class Simple_Local_Avatars {
 			|| ! current_user_can( 'upload_files' )
 			|| ! current_user_can( 'edit_user', absint( wp_unslash( $_POST['user_id'] ) ) )
 			|| empty( $_POST['_wpnonce'] )
-			|| ! wp_verify_nonce( wp_unslash( $_POST['_wpnonce'] ), 'assign_simple_local_avatar_nonce' )
+			|| ! wp_verify_nonce( wp_unslash( $_POST['_wpnonce'] ), 'assign_simple_local_avatar_nonce' ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 		) {
 			die;
 		}
@@ -1260,7 +1260,7 @@ class Simple_Local_Avatars {
 			$this->assign_new_user_avatar( $media_id, $user_id );
 		}
 
-		echo get_simple_local_avatar( $user_id );
+		echo get_simple_local_avatar( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 
 		die;
 	}
