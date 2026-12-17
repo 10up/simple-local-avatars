@@ -623,6 +623,11 @@ class Simple_Local_Avatars {
 			delete_option( 'simple_local_avatar_caps' );
 		}
 
+		// stop autoloading the migrations option on existing installs
+		if ( array_key_exists( 'simple_local_avatars_migrations', wp_load_alloptions() ) ) {
+			wp_set_option_autoload( 'simple_local_avatars_migrations', false );
+		}
+
 		register_setting( 'discussion', 'simple_local_avatars', array( $this, 'sanitize_options' ) );
 		add_settings_field(
 			'simple-local-avatars-only',
@@ -1682,7 +1687,7 @@ class Simple_Local_Avatars {
 					$migrations['wp_user_avatar'][] = $user->ID;
 
 					// Record the user IDs so we don't process a second time.
-					$is_saved = update_option( 'simple_local_avatars_migrations', $migrations );
+					$is_saved = update_option( 'simple_local_avatars_migrations', $migrations, false );
 
 					// Record how many avatars we migrate to be used in our messaging.
 					if ( $is_saved ) {
