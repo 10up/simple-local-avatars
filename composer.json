@@ -23,19 +23,17 @@
 		"10up/wp-compat-validation-tool": "dev-trunk"
 	},
 	"require-dev": {
-		"10up/phpcs-composer": "dev-trunk",
-		"yoast/phpunit-polyfills": "^4.0@stable",
+		"automattic/vipwpcs": "^3.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+		"phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
 		"phpunit/phpunit": "^9.6@stable",
-		"wp-phpunit/wp-phpunit": "^7.2@stable"
+		"wp-coding-standards/wpcs": "^3.4",
+		"wp-phpunit/wp-phpunit": "^7.2@stable",
+		"yoast/phpunit-polyfills": "^4.0@stable"
 	},
 	"scripts": {
-		"lint": [
-			"phpcs . --runtime-set testVersion 8.2-"
-		],
-		"lint-fix": [
-			"phpcbf ."
-		],
-		"phpcs:compat": "vendor/bin/phpcs simple-local-avatars.php includes --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-",
+		"format": "phpcbf --standard=phpcs.xml.dist",
+		"lint": "phpcs --standard=phpcs.xml.dist",
 		"post-install-cmd": [
 			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator"
 		],
@@ -44,10 +42,14 @@
 		]
 	},
 	"minimum-stability": "dev",
+	"prefer-stable": true,
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"composer/installers": true
+		},
+		"platform": {
+			"php": "8.2"
 		}
 	},
 	"repositories": [

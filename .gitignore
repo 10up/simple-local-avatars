@@ -39,3 +39,7 @@ Desktop.ini
 /artifacts
 .wp-env.test.override.json
 /tests/.phpunit.result.cache
+
+# PHPCS cache and reports
+/tests/_output/*
+!/tests/_output/.gitkeep

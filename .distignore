@@ -23,7 +23,7 @@
 /LICENSE.md
 /package.json
 /package-lock.json
-/phpcs.xml
+/phpcs.xml.dist
 /phpunit.xml.dist
 /README.md
 /webpack.config.js

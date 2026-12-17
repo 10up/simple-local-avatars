@@ -8,27 +8,24 @@
     "node": ">=26"
   },
   "scripts": {
+    "start": "wp-scripts start",
     "build": "wp-scripts build",
+    "lint:js": "wp-scripts lint-js assets tests/e2e",
+    "lint:js:fix": "wp-scripts lint-js assets tests/e2e --fix",
+    "wp-env": "wp-env",
+    "wp-env:cli": "wp-env run cli --env-cwd=wp-content/plugins/simple-local-avatars",
+    "wp-env:test": "wp-env --config=.wp-env.test.json",
+    "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-required",
+    "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-excluded",
+    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
     "check-engines": "wp-scripts check-engines",
     "check-licenses": "wp-scripts check-licenses",
-    "format": "wp-scripts format assets",
-    "lint:css": "wp-scripts lint-style",
-    "lint:js": "wp-scripts lint-js assets",
     "lint:md:docs": "wp-scripts lint-md-docs",
     "lint:md:js": "wp-scripts lint-md-js",
     "lint:pkg-json": "wp-scripts lint-pkg-json",
     "packages-update": "wp-scripts packages-update",
-    "start": "wp-scripts start",
-    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
-    "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-required",
-    "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/simple-local-avatars env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-excluded",
-    "test:unit": "wp-scripts test-unit-js",
-    "env": "wp-env",
-    "env:start": "wp-env start",
-    "env:stop": "wp-env stop",
-    "wp-env": "wp-env",
-    "wp-env:test": "wp-env --config=.wp-env.test.json"
+    "test:unit": "wp-scripts test-unit-js"
   },
   "directories": {
     "test": "tests"
