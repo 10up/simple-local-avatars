@@ -290,7 +290,7 @@ jQuery( document ).ready( function ( $ ) {
 	$simpleLocalAvatarDefault.click( function ( e ) {
 		e.preventDefault();
 		const _this = $( this );
-		var image = wp
+		const image = wp
 			.media( {
 				title: i10n_SimpleLocalAvatars.insertMediaTitle,
 				multiple: false,
@@ -299,21 +299,21 @@ jQuery( document ).ready( function ( $ ) {
 				},
 			} )
 			.open()
-			.on( 'select', function ( e ) {
+			.on( 'select', function () {
 				// This will return the selected image from the Media Uploader, the result is an object
 				let uploaded_image = image.state().get( 'selection' ).first();
 				uploaded_image = uploaded_image.toJSON();
-				let avatar_preview = uploaded_image?.sizes?.thumbnail?.url;
-				if ( 'undefined' === typeof avatar_preview ) {
-					avatar_preview = uploaded_image.url;
+				let preview_url = uploaded_image?.sizes?.thumbnail?.url;
+				if ( 'undefined' === typeof preview_url ) {
+					preview_url = uploaded_image.url;
 				}
 				const simpleDefaultAvatarImg = _this
 					.parent()
 					.find( 'img.avatar' );
 				simpleDefaultAvatarImg.show();
-				simpleDefaultAvatarImg.attr( 'src', avatar_preview );
-				simpleDefaultAvatarImg.attr( 'srcset', avatar_preview );
-				$simpleLocalAvatarFileUrl.val( avatar_preview );
+				simpleDefaultAvatarImg.attr( 'src', preview_url );
+				simpleDefaultAvatarImg.attr( 'srcset', preview_url );
+				$simpleLocalAvatarFileUrl.val( preview_url );
 				$simpleLocalAvatarFileId.val( uploaded_image.id );
 			} );
 	} );
@@ -474,9 +474,9 @@ function simple_local_avatar_set_image_from_url(
 			user_id: i10n_SimpleLocalAvatars.user_id,
 			_wpnonce: i10n_SimpleLocalAvatars.mediaNonce,
 		} )
-		.done( function ( data ) {
-			if ( data !== '' ) {
-				avatar_container.innerHTML = data;
+		.done( function ( response ) {
+			if ( response !== '' ) {
+				avatar_container.innerHTML = response;
 				jQuery( '#simple-local-avatar-remove' ).show();
 				avatar_ratings.disabled = false;
 			}

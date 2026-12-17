@@ -109,7 +109,7 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="simple_local_avatar" /><!-- Class, function, hook and option prefix -->
-				<element value="sla" /><!-- Constant and AJAX action prefix -->
+				<element value="sla_" /><!-- Constant and AJAX action prefix (WPCS ignores prefixes under 4 characters) -->
 			</property>
 		</properties>
 	</rule>
