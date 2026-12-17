@@ -1,11 +1,9 @@
 # Directories to ignore
 /.git
 /.github
-/.husky
 /.wordpress-org
 /artifacts
 /assets
-/gulp-tasks
 /node_modules
 /release
 /tests
@@ -19,7 +17,7 @@
 /composer.lock
 /CONTRIBUTING.md
 /CREDITS.md
-/gulpfile.babel.js
+/eslint.config.mjs
 /LICENSE.md
 /package.json
 /package-lock.json

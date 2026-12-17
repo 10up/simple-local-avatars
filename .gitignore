@@ -1,45 +1,28 @@
-.DS_Store
-node_modules
-bower_components
-languages
-release
-vendor
-10up-lib
-composer.lock
-phpunit.xml
-.idea
+# Dependencies
+/node_modules/
+/vendor/
+# 10up/wp-compat-validation-tool, installed by Composer.
+/10up-lib/
 
-# Project Files
-dist
-ruleset.xml
+# Build output
+/dist/
 
-# Editors
-*.esproj
-*.tmproj
-*.tmproject
-tmtags
-.*.sw[a-z]
-*.un~
-Session.vim
-*.swp
-*.csv
-*.log
+# Release packages
+/release/
+/simple-local-avatars.zip
 
-# Mac OSX
-.DS_Store
-._*
-.Spotlight-V100
-.Trashes
-
-# Windows
-Thumbs.db
-Desktop.ini
-
-# Tests
-/artifacts
-.wp-env.test.override.json
-/tests/.phpunit.result.cache
-
-# PHPCS cache and reports
+# Test output
+/artifacts/
 /tests/_output/*
 !/tests/_output/.gitkeep
+.phpunit.result.cache
+
+# Local overrides
+.wp-env.override.json
+.wp-env.test.override.json
+
+# Generated translation files (not shipped from this repo).
+/languages/
+
+# OS files
+.DS_Store
