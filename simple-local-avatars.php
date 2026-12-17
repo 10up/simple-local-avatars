@@ -54,13 +54,13 @@ $simple_local_avatars = new Simple_Local_Avatars();
  *
  * Since 2.2, This function is only a proxy for get_avatar due to internal changes.
  *
- * @param int|string|object $id_or_email     A user ID,  email address, or comment object.
- * @param int               $size            Size of the avatar image.
- * @param string            $default_url     URL to a default image to use if no avatar is available.
- * @param string            $alt             Alternate text to use in image tag. Defaults to blank.
- * @param array             $args            Optional. Extra arguments to retrieve the avatar.
+ * @param int|string|object    $id_or_email     A user ID,  email address, or comment object.
+ * @param int                  $size            Size of the avatar image.
+ * @param string               $default_url     URL to a default image to use if no avatar is available.
+ * @param string               $alt             Alternate text to use in image tag. Defaults to blank.
+ * @param array<string, mixed> $args            Optional. Extra arguments to retrieve the avatar.
  *
- * @return string <img> tag for the user's avatar
+ * @return string The avatar's img tag.
  */
 function get_simple_local_avatar( $id_or_email, $size = 96, $default_url = '', $alt = '', $args = array() ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Public template tag; renaming it would break themes that call it.
 	return apply_filters( 'simple_local_avatar', get_avatar( $id_or_email, $size, $default_url, $alt, $args ) );
@@ -69,6 +69,8 @@ function get_simple_local_avatar( $id_or_email, $size = 96, $default_url = '', $
 register_uninstall_hook( __FILE__, 'simple_local_avatars_uninstall' );
 /**
  * On uninstallation, remove the custom field from the users and delete the local avatars
+ *
+ * @return void
  */
 function simple_local_avatars_uninstall() {
 	$simple_local_avatars = new Simple_Local_Avatars();
