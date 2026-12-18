@@ -13,14 +13,14 @@ class Simple_Local_Avatars {
 	/**
 	 * The user ID.
 	 *
-	 * @var int.
+	 * @var int
 	 */
 	private $user_id_being_edited;
 
 	/**
 	 * The upload error comment.
 	 *
-	 * @var string.
+	 * @var string
 	 */
 	private $avatar_upload_error;
 
@@ -34,7 +34,7 @@ class Simple_Local_Avatars {
 	/**
 	 * The ratings.
 	 *
-	 * @var array
+	 * @var array<string, string>
 	 */
 	private $avatar_ratings;
 
@@ -55,7 +55,7 @@ class Simple_Local_Avatars {
 	/**
 	 * Configured setting values.
 	 *
-	 * @var array
+	 * @var array<string, mixed>
 	 */
 	public $options;
 
@@ -73,14 +73,14 @@ class Simple_Local_Avatars {
 			! $this->is_avatar_shared() // Are we sharing avatars?
 			&& (
 				( // And either an ajax request not in the network admin.
-					defined( 'DOING_AJAX' ) && DOING_AJAX
+					wp_doing_ajax()
 					&& isset( $_SERVER['HTTP_REFERER'] )
 					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- this validates rather than sanitizes
 					&& ! preg_match( '#^' . preg_quote( network_admin_url(), '#' ) . '#i', wp_unslash( $_SERVER['HTTP_REFERER'] ) )
 				)
 				||
 				( // Or normal request not in the network admin.
-					( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX )
+					! wp_doing_ajax()
 					&& ! is_network_admin()
 				)
 			)
@@ -93,6 +93,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Register actions and filters.
+	 *
+	 * @return void
 	 */
 	public function add_hooks() {
 		global $pagenow;
@@ -194,6 +196,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Get current plugin network mode
+	 *
+	 * @return string
 	 */
 	public function get_network_mode() {
 		if ( SLA_IS_NETWORK ) {
@@ -243,9 +247,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Add the settings action link to the plugin page.
 	 *
-	 * @param array $links The Action links for the plugin.
+	 * @param string[] $links The Action links for the plugin.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function plugin_filter_action_links( $links ) {
 
@@ -265,14 +269,14 @@ class Simple_Local_Avatars {
 	/**
 	 * Retrieve the local avatar for a user who provided a user ID, email address or post/comment object.
 	 *
-	 * @param string            $avatar          Avatar return by original function
-	 * @param int|string|object $id_or_email     A user ID, email address, or post/comment object
-	 * @param int               $size            Size of the avatar image
-	 * @param string            $default_url     URL to a default image to use if no avatar is available
-	 * @param string            $alt             Alternative text to use in image tag. Defaults to blank
-	 * @param array             $args            Optional. Extra arguments to retrieve the avatar.
+	 * @param string               $avatar          Avatar return by original function.
+	 * @param int|string|object    $id_or_email     A user ID, email address, or post/comment object.
+	 * @param int                  $size            Size of the avatar image.
+	 * @param string               $default_url     URL to a default image to use if no avatar is available.
+	 * @param string               $alt             Alternative text to use in image tag. Defaults to blank.
+	 * @param array<string, mixed> $args            Optional. Extra arguments to retrieve the avatar.
 	 *
-	 * @return string <img> tag for the user's avatar
+	 * @return string The avatar's img tag.
 	 */
 	public function get_avatar( $avatar = '', $id_or_email = '', $size = 96, $default_url = '', $alt = '', $args = array() ) {
 		return apply_filters( 'simple_local_avatar', get_avatar( $id_or_email, $size, $default_url, $alt, $args ) );
@@ -284,9 +288,11 @@ class Simple_Local_Avatars {
 	 *
 	 * @since 2.2.0
 	 *
-	 * @param array $args        Arguments passed to get_avatar_data(), after processing.
-	 * @param mixed $id_or_email The Gravatar to retrieve. Accepts a user ID, Gravatar MD5 hash,
-	 *                           user email, WP_User object, WP_Post object, or WP_Comment object.
+	 * @param array<string, mixed> $args        Arguments passed to get_avatar_data(), after processing.
+	 * @param mixed                $id_or_email The Gravatar to retrieve. Accepts a user ID, Gravatar MD5 hash,
+	 *                                          user email, WP_User object, WP_Post object, or WP_Comment object.
+	 *
+	 * @return array<string, mixed>
 	 */
 	public function get_avatar_data( $args, $id_or_email ) {
 		if ( ! empty( $args['force_default'] ) ) {
@@ -298,7 +304,7 @@ class Simple_Local_Avatars {
 			$args['url'] = $simple_local_avatar_url;
 		}
 
-		// Local only mode
+		// Local only mode.
 		if ( ! $simple_local_avatar_url ) {
 			$default_url    = $this->get_default_avatar_url( $args['size'] );
 			$avatar_default = get_option( 'avatar_default' );
@@ -354,12 +360,12 @@ class Simple_Local_Avatars {
 	 * Get the local avatar user meta.
 	 *
 	 * @param int $user_id User ID.
-	 * @return array Array with avatar data.
+	 * @return array<int|string, mixed> Array with avatar data.
 	 */
 	public function get_user_local_avatar( $user_id ) {
 		$local_avatars = get_user_meta( $user_id, $this->user_key, true );
 		if ( ! is_array( $local_avatars ) || empty( $local_avatars ) ) {
-			return [];
+			return array();
 		}
 		return $local_avatars;
 	}
@@ -372,6 +378,8 @@ class Simple_Local_Avatars {
 	 * @param mixed $id_or_email The Gravatar to retrieve. Accepts a user ID, Gravatar MD5 hash,
 	 *                           user email, WP_User object, WP_Post object, or WP_Comment object.
 	 * @param int   $size        Requested avatar size.
+	 *
+	 * @return string
 	 */
 	public function get_simple_local_avatar_url( $id_or_email, $size ) {
 		$user_id = $this->get_user_id( $id_or_email );
@@ -386,7 +394,7 @@ class Simple_Local_Avatars {
 			return '';
 		}
 
-		// check rating
+		// check rating.
 		$avatar_rating      = get_user_meta( $user_id, $this->rating_key, true );
 		$site_rating        = get_option( 'avatar_rating' );
 		$all_avatar_ratings = ! empty( $this->avatar_ratings ) && is_array( $this->avatar_ratings )
@@ -416,18 +424,18 @@ class Simple_Local_Avatars {
 		 * @return string|null The URL of the avatar, or null to allow Simple Local Avatars to
 		 *                     generate the URL.
 		 */
-		$url = apply_filters( 'pre_simple_local_avatar_url', null, $user_id, $size, $local_avatars );
+		$url = apply_filters( 'pre_simple_local_avatar_url', null, $user_id, $size, $local_avatars ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public filter name; renaming it would break existing callbacks.
 
 		if ( is_string( $url ) ) {
 			return esc_url( $url );
 		}
 
-		// handle "real" media
+		// handle "real" media.
 		if ( ! empty( $local_avatars['media_id'] ) ) {
 			// If using shared avatars, make sure we validate the URL on the main site.
 			if ( $this->is_avatar_shared() ) {
 				$origin_blog_id = isset( $local_avatars['blog_id'] ) && ! empty( $local_avatars['blog_id'] ) ? $local_avatars['blog_id'] : get_main_site_id();
-				switch_to_blog( $origin_blog_id );
+				switch_to_blog( $origin_blog_id ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only checks that the attachment's file still exists on the site that owns it.
 			}
 
 			$avatar_full_path = get_attached_file( $local_avatars['media_id'] );
@@ -446,19 +454,18 @@ class Simple_Local_Avatars {
 
 		// Generate a new size.
 		if ( ! array_key_exists( $size, $local_avatars ) ) {
-			$local_avatars[ $size ] = $local_avatars['full']; // just in case of failure elsewhere
+			$local_avatars[ $size ] = $local_avatars['full']; // just in case of failure elsewhere.
 
-			// allow automatic rescaling to be turned off
+			// allow automatic rescaling to be turned off.
 			if ( apply_filters( 'simple_local_avatars_dynamic_resize', true ) ) :
-
 				$upload_path = wp_upload_dir();
 
-				// get path for image by converting URL, unless its already been set, thanks to using media library approach
+				// get path for image by converting URL, unless its already been set, thanks to using media library approach.
 				if ( ! isset( $avatar_full_path ) ) {
 					$avatar_full_path = str_replace( $upload_path['baseurl'], $upload_path['basedir'], $local_avatars['full'] );
 				}
 
-				// generate the new size
+				// generate the new size.
 				$editor = wp_get_image_editor( $avatar_full_path );
 				if ( ! is_wp_error( $editor ) ) {
 					$image_size = $editor->get_size();
@@ -482,9 +489,8 @@ class Simple_Local_Avatars {
 					}
 				}
 
-				// save updated avatar sizes
+				// save updated avatar sizes.
 				update_user_meta( $user_id, $this->user_key, $local_avatars );
-
 			endif;
 		}
 
@@ -545,21 +551,21 @@ class Simple_Local_Avatars {
 	 * @since 2.2.0
 	 *
 	 * @param int $size Requested avatar size.
+	 *
+	 * @return string|false
 	 */
 	public function get_default_avatar_url( $size ) {
-		if ( empty( $default ) ) {
-			$avatar_default = get_option( 'avatar_default' );
-			if ( empty( $avatar_default ) ) {
-				$default = 'mystery';
-			} else {
-				$default = $avatar_default;
-			}
+		$avatar_default = get_option( 'avatar_default' );
+		if ( empty( $avatar_default ) ) {
+			$default = 'mystery';
+		} else {
+			$default = $avatar_default;
 		}
 
 		$host = is_ssl() ? 'https://secure.gravatar.com' : 'http://0.gravatar.com';
 
 		if ( 'mystery' === $default ) {
-			$default = "$host/avatar/ad516503a11cd5ca435acc9bb6523536?s={$size}"; // ad516503a11cd5ca435acc9bb6523536 == md5('unknown@gravatar.com')
+			$default = "$host/avatar/ad516503a11cd5ca435acc9bb6523536?s={$size}"; // ad516503a11cd5ca435acc9bb6523536 == md5('unknown@gravatar.com').
 		} elseif ( 'blank' === $default ) {
 			$default = includes_url( 'images/blank.gif' );
 		} elseif ( 'gravatar_default' === $default ) {
@@ -585,6 +591,8 @@ class Simple_Local_Avatars {
 	 * after that has been done.
 	 *
 	 * @since 2.7.3
+	 *
+	 * @return void
 	 */
 	public function define_avatar_ratings() {
 		/*
@@ -610,10 +618,12 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Register admin settings.
+	 *
+	 * @return void
 	 */
 	public function admin_init() {
 		$this->define_avatar_ratings();
-		// upgrade pre 2.0 option
+		// upgrade pre 2.0 option.
 		$old_ops = get_option( 'simple_local_avatars_caps' );
 		if ( $old_ops ) {
 			if ( ! empty( $old_ops['simple_local_avatars_caps'] ) ) {
@@ -697,6 +707,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Fire code on the Discussion page
+	 *
+	 * @return void
 	 */
 	public function load_discussion_page() {
 		add_action( 'admin_print_styles', array( $this, 'admin_print_styles' ) );
@@ -705,6 +717,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Load needed hooks to handle network settings
+	 *
+	 * @return void
 	 */
 	public function load_network_settings() {
 		$this->options = (array) get_site_option( 'simple_local_avatars', array() );
@@ -715,6 +729,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Show the network settings
+	 *
+	 * @return void
 	 */
 	public function show_network_settings() {
 		$mode = $this->get_network_mode();
@@ -787,6 +803,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Handle saving the network settings
+	 *
+	 * @return void
 	 */
 	public static function save_network_settings() {
 		$options   = array(
@@ -820,7 +838,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Add scripts to the profile editing page
 	 *
-	 * @param string $hook_suffix Page hook
+	 * @param string $hook_suffix Page hook.
+	 *
+	 * @return void
 	 */
 	public function enqueue_scripts( $hook_suffix ) {
 
@@ -876,10 +896,11 @@ class Simple_Local_Avatars {
 	/**
 	 * Sanitize new settings field before saving
 	 *
-	 * @param  array|string $input Passed input values to sanitize
-	 * @return array|string Sanitized input fields
+	 * @param  array<string, mixed>|string $input Passed input values to sanitize.
+	 * @return array<string, int> Sanitized input fields.
 	 */
 	public function sanitize_options( $input ) {
+		$new_input         = array();
 		$new_input['caps'] = empty( $input['caps'] ) ? 0 : 1;
 		$new_input['only'] = empty( $input['only'] ) ? 0 : 1;
 
@@ -893,7 +914,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Settings field for avatar upload capabilities
 	 *
-	 * @param array $args Field arguments
+	 * @param array<string, mixed> $args Field arguments.
+	 *
+	 * @return void
 	 */
 	public function avatar_settings_field( $args ) {
 		$args = wp_parse_args(
@@ -937,6 +960,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Settings field for migrating avatars away from WP User Avatar
+	 *
+	 * @return void
 	 */
 	public function migrate_from_wp_user_avatar_settings_field() {
 		printf(
@@ -949,7 +974,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Output new Avatar fields to user editing / profile screen
 	 *
-	 * @param object $profileuser User object
+	 * @param object $profileuser User object.
+	 *
+	 * @return void
 	 */
 	public function edit_user_profile( $profileuser ) {
 		?>
@@ -963,8 +990,8 @@ class Simple_Local_Avatars {
 						<div class="right-wrapper" style="display: flex; align-items: center;">
 							<div id="simple-local-avatar-photo" class="image-container" style="width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
 								<?php
-								add_filter( 'pre_option_avatar_rating', '__return_empty_string' );     // ignore ratings here
-								echo get_simple_local_avatar( $profileuser->ID );
+								add_filter( 'pre_option_avatar_rating', '__return_empty_string' );     // ignore ratings here.
+								echo get_simple_local_avatar( $profileuser->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 								remove_filter( 'pre_option_avatar_rating', '__return_empty_string' );
 								?>
 								<span class="spinner" id="simple-local-avatar-spinner"></span>
@@ -1042,6 +1069,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Ensure that the profile form has proper encoding type
+	 *
+	 * @return void
 	 */
 	public function user_edit_form_tag() {
 		echo 'enctype="multipart/form-data"';
@@ -1050,16 +1079,18 @@ class Simple_Local_Avatars {
 	/**
 	 * Saves avatar image to a user
 	 *
-	 * @param int|string $url_or_media_id Local URL for avatar or ID of attachment
-	 * @param int        $user_id         ID of user to assign image to
+	 * @param int|string $url_or_media_id Local URL for avatar or ID of attachment.
+	 * @param int        $user_id         ID of user to assign image to.
+	 *
+	 * @return void
 	 */
 	public function assign_new_user_avatar( $url_or_media_id, $user_id ) {
-		// delete the old avatar
+		// delete the old avatar.
 		$this->avatar_delete( $user_id ); // delete old images if successful.
 
 		$meta_value = array();
 
-		// set the new avatar
+		// set the new avatar.
 		if ( is_numeric( $url_or_media_id ) ) {
 			$meta_value['media_id'] = $url_or_media_id;
 			$url_or_media_id        = wp_get_attachment_url( $url_or_media_id );
@@ -1083,19 +1114,21 @@ class Simple_Local_Avatars {
 	/**
 	 * Save any changes to the user profile
 	 *
-	 * @param int $user_id ID of user being updated
+	 * @param int $user_id ID of user being updated.
+	 *
+	 * @return void
 	 */
 	public function edit_user_profile_update( $user_id ) {
-		// check nonces
-		if ( empty( $_POST['_simple_local_avatar_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['_simple_local_avatar_nonce'] ), 'simple_local_avatar_nonce' ) ) {
+		// check nonces.
+		if ( empty( $_POST['_simple_local_avatar_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['_simple_local_avatar_nonce'] ), 'simple_local_avatar_nonce' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 			return;
 		}
 
-		// check for uploaded files
+		// check for uploaded files.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- validated in following lines.
 		if ( ! empty( $_FILES['simple-local-avatar']['name'] ) && 0 === $_FILES['simple-local-avatar']['error'] ) :
 
-			// need to be more secure since low privilege users can upload
+			// need to be more secure since low privilege users can upload.
 			$allowed_mime_types = wp_get_mime_types();
 
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- validated in following lines.
@@ -1115,12 +1148,12 @@ class Simple_Local_Avatars {
 				return;
 			}
 
-			// front end (theme my profile etc) support
+			// front end (theme my profile etc) support.
 			if ( ! function_exists( 'media_handle_upload' ) ) {
 				include_once ABSPATH . 'wp-admin/includes/media.php';
 			}
 
-			// front end (plugin bbPress etc) support
+			// front end (plugin bbPress etc) support.
 			if ( ! function_exists( 'wp_handle_upload' ) ) {
 				include_once ABSPATH . 'wp-admin/includes/file.php';
 			}
@@ -1128,7 +1161,7 @@ class Simple_Local_Avatars {
 				include_once ABSPATH . 'wp-admin/includes/image.php';
 			}
 
-			$this->user_id_being_edited = $user_id; // make user_id known to unique_filename_callback function
+			$this->user_id_being_edited = $user_id; // make user_id known to unique_filename_callback function.
 			$avatar_id                  = media_handle_upload(
 				'simple-local-avatar',
 				0,
@@ -1152,10 +1185,9 @@ class Simple_Local_Avatars {
 			}
 
 			$this->assign_new_user_avatar( $avatar_id, $user_id );
-
 		endif;
 
-		// Handle ratings
+		// Handle ratings.
 		if ( isset( $avatar_id ) || ! empty( $this->get_user_local_avatar( $user_id ) ) ) {
 			$passed_avatar_rating = isset( $_POST['simple_local_avatar_rating'] ) ? sanitize_text_field( wp_unslash( $_POST['simple_local_avatar_rating'] ) ) : '';
 			if ( empty( $passed_avatar_rating ) || ! in_array( $passed_avatar_rating, array_keys( $this->avatar_ratings ), true ) ) {
@@ -1170,7 +1202,7 @@ class Simple_Local_Avatars {
 	/**
 	 * Allow developers to override the maximum allowable file size for avatar uploads
 	 *
-	 * @param  int $bytes WordPress default byte size check
+	 * @param  int $bytes WordPress default byte size check.
 	 * @return int Maximum byte size
 	 */
 	public function upload_size_limit( $bytes ) {
@@ -1179,39 +1211,43 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Runs when a user clicks the Remove button for the avatar
+	 *
+	 * @return void
 	 */
 	public function action_remove_simple_local_avatar() {
-		if ( ! empty( $_GET['user_id'] ) && ! empty( $_GET['_wpnonce'] ) && wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ), 'remove_simple_local_avatar_nonce' ) ) {
+		if ( ! empty( $_GET['user_id'] ) && ! empty( $_GET['_wpnonce'] ) && wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ), 'remove_simple_local_avatar_nonce' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 			$user_id = (int) $_GET['user_id'];
 
 			if ( ! current_user_can( 'edit_user', $user_id ) ) {
 				wp_die( esc_html__( 'You do not have permission to edit this user.', 'simple-local-avatars' ) );
 			}
 
-			$this->avatar_delete( $user_id );    // delete old images if successful
+			$this->avatar_delete( $user_id );    // delete old images if successful.
 
-			if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-				echo get_simple_local_avatar( $user_id );
+			if ( wp_doing_ajax() ) {
+				echo get_simple_local_avatar( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 			}
 		}
 
-		if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		if ( wp_doing_ajax() ) {
 			die;
 		}
 	}
 
 	/**
 	 * AJAX callback for assigning media ID fetched from media library to user
+	 *
+	 * @return void
 	 */
 	public function ajax_assign_simple_local_avatar_media() {
-		// check required information and permissions
+		// check required information and permissions.
 		if (
 			empty( $_POST['user_id'] )
 			|| empty( $_POST['media_id'] )
 			|| ! current_user_can( 'upload_files' )
 			|| ! current_user_can( 'edit_user', absint( wp_unslash( $_POST['user_id'] ) ) )
 			|| empty( $_POST['_wpnonce'] )
-			|| ! wp_verify_nonce( wp_unslash( $_POST['_wpnonce'] ), 'assign_simple_local_avatar_nonce' )
+			|| ! wp_verify_nonce( wp_unslash( $_POST['_wpnonce'] ), 'assign_simple_local_avatar_nonce' ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() only compares the value.
 		) {
 			die;
 		}
@@ -1219,12 +1255,12 @@ class Simple_Local_Avatars {
 		$media_id = (int) $_POST['media_id'];
 		$user_id  = (int) $_POST['user_id'];
 
-		// ensure the media is real is an image
+		// ensure the media is real is an image.
 		if ( wp_attachment_is_image( $media_id ) ) {
 			$this->assign_new_user_avatar( $media_id, $user_id );
 		}
 
-		echo get_simple_local_avatar( $user_id );
+		echo get_simple_local_avatar( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() markup, escaped by core.
 
 		die;
 	}
@@ -1233,6 +1269,8 @@ class Simple_Local_Avatars {
 	 * Delete avatars based on a user_id
 	 *
 	 * @param int $user_id User ID.
+	 *
+	 * @return void
 	 */
 	public function avatar_delete( $user_id ) {
 		$old_avatars = $this->get_user_local_avatar( $user_id );
@@ -1241,7 +1279,7 @@ class Simple_Local_Avatars {
 			return;
 		}
 
-		// if it was uploaded media, don't erase the full size or try to erase an the ID
+		// if it was uploaded media, don't erase the full size or try to erase an the ID.
 		if ( array_key_exists( 'media_id', $old_avatars ) ) {
 			unset( $old_avatars['media_id'], $old_avatars['full'] );
 		}
@@ -1260,7 +1298,7 @@ class Simple_Local_Avatars {
 					continue;
 				}
 
-				// derive the path for the file based on the upload directory
+				// derive the path for the file based on the upload directory.
 				$old_avatar_path = str_replace( $upload_path['baseurl'], $upload_path['basedir'], $old_avatar );
 				if ( file_exists( $old_avatar_path ) ) {
 					wp_delete_file( $old_avatar_path );
@@ -1284,16 +1322,16 @@ class Simple_Local_Avatars {
 	/**
 	 * Creates a unique, meaningful file name for uploaded avatars.
 	 *
-	 * @param  string $dir  Path for file
-	 * @param  string $name Filename
-	 * @param  string $ext  File extension (e.g. ".jpg")
+	 * @param  string $dir  Path for file.
+	 * @param  string $name Filename.
+	 * @param  string $ext  File extension (e.g. ".jpg").
 	 * @return string Final filename
 	 */
 	public function unique_filename_callback( $dir, $name, $ext ) {
 		$user = get_user_by( 'id', (int) $this->user_id_being_edited );
 		$name = $base_name = sanitize_file_name( $user->display_name . '_avatar_' . time() ); //phpcs:ignore
 
-		// ensure no conflicts with existing file names
+		// ensure no conflicts with existing file names.
 		$number = 1;
 		while ( file_exists( $dir . "/$name$ext" ) ) {
 			$name = $base_name . '_' . $number;
@@ -1307,6 +1345,8 @@ class Simple_Local_Avatars {
 	 * Adds errors based on avatar upload problems.
 	 *
 	 * @param WP_Error $errors Error messages for user profile screen.
+	 *
+	 * @return void
 	 */
 	public function user_profile_update_errors( WP_Error $errors ) {
 		$errors->add( 'avatar_error', $this->avatar_upload_error );
@@ -1314,6 +1354,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Registers the simple_local_avatar field in the REST API.
+	 *
+	 * @return void
 	 */
 	public function register_rest_fields() {
 		register_rest_field(
@@ -1333,7 +1375,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Returns the simple_local_avatar meta key for the given user.
 	 *
-	 * @param object $user User object
+	 * @param array<string, mixed> $user User object.
+	 *
+	 * @return array<int|string, mixed>|void
 	 */
 	public function get_avatar_rest( $user ) {
 		$local_avatar = $this->get_user_local_avatar( $user['id'] );
@@ -1351,9 +1395,9 @@ class Simple_Local_Avatars {
 	 * we don't need to worry about ensuring the calling user has proper permissions.
 	 * Only the user or an administrator would be able to change the avatar.
 	 *
-	 * @param array  $input Input submitted via REST request.
-	 * @param object $user  The user making the request.
-	 * @return null|\WP_Error
+	 * @param array<string, mixed> $input Input submitted via REST request.
+	 * @param object               $user  The user making the request.
+	 * @return \WP_Error|void
 	 */
 	public function set_avatar_rest( $input, $user ) {
 		// Ensure media_id is set and is a number.
@@ -1388,7 +1432,7 @@ class Simple_Local_Avatars {
 	 *
 	 * @param bool $value Value of `simple_local_avatars` option, typically false.
 	 *
-	 * @return array
+	 * @return array<string, mixed>|false
 	 */
 	public function pre_option_simple_local_avatars( $value ) {
 		if ( SLA_IS_NETWORK && 'enforce' === $this->get_network_mode() ) {
@@ -1402,6 +1446,8 @@ class Simple_Local_Avatars {
 	 * Set plugin defaults for a new site
 	 *
 	 * @param int|WP_Site $blog_id Blog ID or object.
+	 *
+	 * @return void
 	 */
 	public function set_defaults( $blog_id ) {
 		if ( 'enforce' === $this->get_network_mode() ) {
@@ -1412,13 +1458,15 @@ class Simple_Local_Avatars {
 			$blog_id = (int) $blog_id->blog_id;
 		}
 
-		switch_to_blog( $blog_id );
+		switch_to_blog( $blog_id ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only writes the plugin's own option on the new site.
 		update_option( 'simple_local_avatars', $this->sanitize_options( $this->options ) );
 		restore_current_blog();
 	}
 
 	/**
 	 * Add some basic styling on the Discussion page
+	 *
+	 * @return void
 	 */
 	public function admin_print_styles() {
 		?>
@@ -1460,6 +1508,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Clear user cache.
+	 *
+	 * @return void
 	 */
 	public function sla_clear_user_cache() {
 		check_ajax_referer( 'sla_clear_cache_nonce', 'nonce' );
@@ -1526,9 +1576,11 @@ class Simple_Local_Avatars {
 	/**
 	 * Clear avatar cache for given user.
 	 *
-	 * @param array $local_avatars Local avatars.
-	 * @param int   $user_id       User ID.
-	 * @param mixed $media_id      Media ID.
+	 * @param array<int|string, mixed> $local_avatars Local avatars.
+	 * @param int                      $user_id       User ID.
+	 * @param mixed                    $media_id      Media ID.
+	 *
+	 * @return void
 	 */
 	private function clear_user_avatar_cache( $local_avatars, $user_id, $media_id ) {
 		if ( ! empty( $media_id ) ) {
@@ -1543,7 +1595,7 @@ class Simple_Local_Avatars {
 			$file_name     = $file_name_data['filename'];
 			$file_ext      = $file_name_data['extension'];
 			foreach ( $local_avatars as $local_avatars_key => $local_avatar_value ) {
-				if ( ! in_array( $local_avatars_key, [ 'media_id', 'full' ], true ) ) {
+				if ( ! in_array( $local_avatars_key, array( 'media_id', 'full' ), true ) ) {
 					$file_size_path = sprintf( '%1$s/%2$s-%3$sx%3$s.%4$s', $file_dir_name, $file_name, $local_avatars_key, $file_ext );
 					if ( ! file_exists( $file_size_path ) ) {
 						unset( $local_avatars[ $local_avatars_key ] );
@@ -1559,9 +1611,9 @@ class Simple_Local_Avatars {
 	/**
 	 * Add default avatar upload file field.
 	 *
-	 * @param array $defaults Default options for avatar.
+	 * @param array<string, string> $defaults Default options for avatar.
 	 *
-	 * @return array Default options of avatar.
+	 * @return array<string, string> Default options of avatar.
 	 */
 	public function add_avatar_default_field( $defaults ) {
 		$default_avatar_file_url = '';
@@ -1584,6 +1636,8 @@ class Simple_Local_Avatars {
 
 	/**
 	 * Save default avatar attachment id in option.
+	 *
+	 * @return void
 	 */
 	private function save_default_avatar_file_id() {
 		global $pagenow;
@@ -1600,7 +1654,7 @@ class Simple_Local_Avatars {
 
 		$file_id = filter_input( INPUT_POST, 'simple-local-avatar-file-id', FILTER_SANITIZE_NUMBER_INT );
 
-		// check for uploaded files
+		// check for uploaded files.
 		if ( 'options.php' === $pagenow && ! empty( $file_id ) ) {
 			update_option( 'simple_local_avatar_default', $file_id );
 		}
@@ -1744,8 +1798,8 @@ class Simple_Local_Avatars {
 	 *     $ wp simple-local-avatars migrate wp-user-avatar
 	 *     Success: Number of avatars successfully migrated from WP User Avatar: 5
 	 *
-	 * @param array $args       The arguments.
-	 * @param array $assoc_args The associative arguments.
+	 * @param string[]                   $args       The arguments.
+	 * @param array<string, string|bool> $assoc_args The associative arguments.
 	 *
 	 * @return void
 	 */
