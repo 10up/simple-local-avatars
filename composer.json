@@ -42,10 +42,10 @@
 		"lint": "phpcs --standard=phpcs.xml.dist",
 		"phpstan": "phpstan analyse --memory-limit=2G",
 		"post-install-cmd": [
-			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator"
+			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator simple-local-avatars"
 		],
 		"post-update-cmd": [
-			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator"
+			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator simple-local-avatars"
 		]
 	},
 	"minimum-stability": "dev",

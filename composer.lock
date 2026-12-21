@@ -12,7 +12,7 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/10up/wp-compat-validation-tool.git",
-                "reference": "19a8c7c1d39d3a4c896aeeac8d42edd20b8d2317"
+                "reference": "803d75864699503da0ff64db9b4ba51ea94a316a"
             },
             "require": {
                 "composer/installers": "^2.2"
@@ -39,7 +39,7 @@
             ],
             "description": "Perform PHP and WP version compatibility checks in your plugin.",
             "homepage": "https://github.com/10up/wp-compat-validation-tool",
-            "time": "2023-11-09T18:48:23+00:00"
+            "time": "2026-05-20T00:33:32+00:00"
         },
         {
             "name": "composer/installers",

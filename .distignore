@@ -9,7 +9,7 @@
 /tests
 
 # Files to ignore
-/.*
+.*
 /10up-lib/wp-compat-validation-tool/replace-namespace.sh
 /assets/js/simple-local-avatars.js
 /CHANGELOG.md
