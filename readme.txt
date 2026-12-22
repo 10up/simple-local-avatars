@@ -2,7 +2,6 @@
 Contributors:      jakemgold, 10up, thinkoomph, jeffpaul, faisal03, dkotter
 Donate link:       https://10up.com/plugins/simple-local-avatars-wordpress/
 Tags:              avatar, gravatar, user photos, users, profile
-Requires at least: 7.0
 Tested up to:      7.2
 Stable tag:        2.8.6
 License:           GPL-2.0-or-later
