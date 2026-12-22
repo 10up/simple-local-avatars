@@ -4,15 +4,21 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4a05dd05f128a3961f87958ea36f209f",
+    "content-hash": "b14ba3a0b2f1b71e1b781f8abc98109c",
     "packages": [
         {
             "name": "10up/wp-compat-validation-tool",
-            "version": "dev-trunk",
+            "version": "0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/10up/wp-compat-validation-tool.git",
                 "reference": "19a8c7c1d39d3a4c896aeeac8d42edd20b8d2317"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/10up/wp-compat-validation-tool/zipball/19a8c7c1d39d3a4c896aeeac8d42edd20b8d2317",
+                "reference": "19a8c7c1d39d3a4c896aeeac8d42edd20b8d2317",
+                "shasum": ""
             },
             "require": {
                 "composer/installers": "^2.2"
@@ -26,6 +32,7 @@
                     "WP_Compat_Validation_Tool\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -39,7 +46,12 @@
             ],
             "description": "Perform PHP and WP version compatibility checks in your plugin.",
             "homepage": "https://github.com/10up/wp-compat-validation-tool",
-            "time": "2023-11-09T18:48:23+00:00"
+            "support": {
+                "issues": "https://github.com/10up/wp-compat-validation-tool/issues",
+                "source": "https://github.com/10up/wp-compat-validation-tool/tree/0.3.1"
+            },
+            "time": "2023-11-09T18:48:23+00:00",
+            "published-time": "2025-11-22T21:50:24+00:00"
         },
         {
             "name": "composer/installers",
@@ -2871,7 +2883,6 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "10up/phpcs-composer": 20,
-        "10up/wp-compat-validation-tool": 20,
         "phpunit/phpunit": 0,
         "wp-phpunit/wp-phpunit": 0,
         "yoast/phpunit-polyfills": 0
@@ -2882,5 +2893,5 @@
         "php": ">=8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
