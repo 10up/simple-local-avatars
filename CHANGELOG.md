@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased] - TBD
 
+### Fixed
+- The `simple_local_avatars_migrations` option is no longer autoloaded, since it is only read while running the WP User Avatar migration ([#371](https://github.com/10up/simple-local-avatars/issues/371)).
+
 ## [2.8.6] - 2026-02-17
 ### Changed
 - Bump WordPress "tested up to" version 6.9 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter) via [#352](https://github.com/10up/simple-local-avatars/pull/352)).

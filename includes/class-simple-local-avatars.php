@@ -1639,6 +1639,13 @@ class Simple_Local_Avatars {
 
 			// Get processed users from database.
 			$migrations      = get_option( 'simple_local_avatars_migrations', array() );
+
+			// This option is only read while migrating, so it should not be
+			// autoloaded on every request. Fix existing installs where it
+			// was stored autoloaded; new writes below pass autoload=false.
+			if ( ! empty( $migrations ) ) {
+				wp_set_option_autoload( 'simple_local_avatars_migrations', false );
+			}
 			$processed_users = isset( $migrations['wp_user_avatar'] ) ? $migrations['wp_user_avatar'] : array();
 
 			// Get all users that have a local avatar.
@@ -1672,7 +1679,7 @@ class Simple_Local_Avatars {
 					$migrations['wp_user_avatar'][] = $user->ID;
 
 					// Record the user IDs so we don't process a second time.
-					$is_saved = update_option( 'simple_local_avatars_migrations', $migrations );
+					$is_saved = update_option( 'simple_local_avatars_migrations', $migrations, false );
 
 					// Record how many avatars we migrate to be used in our messaging.
 					if ( $is_saved ) {
