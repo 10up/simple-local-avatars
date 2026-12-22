@@ -48,7 +48,7 @@
 		Tests for WordPress version compatibility: the plugin's minimum WordPress.
 		https://github.com/WordPress-Coding-Standards/WordPress-Coding-Standards/wiki/Customizable-sniff-properties
 	-->
-	<config name="minimum_wp_version" value="6.6" />
+	<config name="minimum_wp_version" value="7.0" />
 
 	<!--
 		Load WordPress VIP Go standards.
