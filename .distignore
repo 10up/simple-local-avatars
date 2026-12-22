@@ -1,17 +1,16 @@
 # Directories to ignore
 /.git
 /.github
-/.husky
 /.wordpress-org
 /artifacts
 /assets
-/gulp-tasks
 /node_modules
 /release
 /tests
 
 # Files to ignore
-/.*
+.*
+/10up-lib/wp-compat-validation-tool/replace-namespace.sh
 /assets/js/simple-local-avatars.js
 /CHANGELOG.md
 /CODE_OF_CONDUCT.md
@@ -19,11 +18,12 @@
 /composer.lock
 /CONTRIBUTING.md
 /CREDITS.md
-/gulpfile.babel.js
+/eslint.config.mjs
 /LICENSE.md
 /package.json
 /package-lock.json
-/phpcs.xml
+/phpcs.xml.dist
+/phpstan.neon.dist
 /phpunit.xml.dist
 /README.md
 /webpack.config.js
