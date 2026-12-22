@@ -98,7 +98,6 @@ class Simple_Local_Avatars {
 	 */
 	public function add_hooks() {
 		global $pagenow;
-		global $wp_version;
 
 		add_filter( 'plugin_action_links_' . SLA_PLUGIN_BASENAME, array( $this, 'plugin_filter_action_links' ) );
 
@@ -133,11 +132,7 @@ class Simple_Local_Avatars {
 		add_action( 'wp_ajax_sla_clear_user_cache', array( $this, 'sla_clear_user_cache' ) );
 
 		add_filter( 'avatar_defaults', array( $this, 'add_avatar_default_field' ) );
-		if ( version_compare( $wp_version, '5.1', '<' ) ) {
-			add_action( 'wpmu_new_blog', array( $this, 'set_defaults' ) );
-		} else {
-			add_action( 'wp_initialize_site', array( $this, 'set_defaults' ) );
-		}
+		add_action( 'wp_initialize_site', array( $this, 'set_defaults' ) );
 
 		if ( 'profile.php' === $pagenow ) {
 			add_filter(
@@ -1584,12 +1579,7 @@ class Simple_Local_Avatars {
 	 */
 	private function clear_user_avatar_cache( $local_avatars, $user_id, $media_id ) {
 		if ( ! empty( $media_id ) ) {
-			// In order to support WP 4.9.
-			if ( function_exists( 'wp_get_original_image_path' ) ) {
-				$file_name_data = pathinfo( wp_get_original_image_path( $media_id ) );
-			} else {
-				$file_name_data = pathinfo( get_attached_file( $media_id ) );
-			}
+			$file_name_data = pathinfo( wp_get_original_image_path( $media_id ) );
 
 			$file_dir_name = $file_name_data['dirname'];
 			$file_name     = $file_name_data['filename'];
