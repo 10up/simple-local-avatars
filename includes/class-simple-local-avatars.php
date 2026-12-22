@@ -417,18 +417,23 @@ class Simple_Local_Avatars {
 			return esc_url( $url );
 		}
 
-		// handle "real" media
+		$size = (int) $size;
+
+		// Resolve the file and its upload URL on the same site.
 		if ( ! empty( $local_avatars['media_id'] ) ) {
-			// If using shared avatars, make sure we validate the URL on the main site.
 			if ( $this->is_avatar_shared() ) {
-				$origin_blog_id = isset( $local_avatars['blog_id'] ) && ! empty( $local_avatars['blog_id'] ) ? $local_avatars['blog_id'] : get_main_site_id();
+				$origin_blog_id = ! empty( $local_avatars['blog_id'] ) ? $local_avatars['blog_id'] : get_main_site_id();
 				switch_to_blog( $origin_blog_id );
-			}
-
-			$avatar_full_path = get_attached_file( $local_avatars['media_id'] );
-
-			if ( $this->is_avatar_shared() ) {
-				restore_current_blog();
+				try {
+					$avatar_full_path = get_attached_file( $local_avatars['media_id'] );
+					if ( $avatar_full_path && empty( $local_avatars[ $size ] ) ) {
+						$upload_path = wp_get_upload_dir();
+					}
+				} finally {
+					restore_current_blog();
+				}
+			} else {
+				$avatar_full_path = get_attached_file( $local_avatars['media_id'] );
 			}
 
 			// has the media been deleted?
@@ -437,16 +442,14 @@ class Simple_Local_Avatars {
 			}
 		}
 
-		$size = (int) $size;
-
-		// Generate a new size.
-		if ( ! array_key_exists( $size, $local_avatars ) ) {
+		// Regenerate sizes that previously cached an empty URL.
+		if ( empty( $local_avatars[ $size ] ) ) {
 			$local_avatars[ $size ] = $local_avatars['full']; // just in case of failure elsewhere
 
 			// allow automatic rescaling to be turned off
 			if ( apply_filters( 'simple_local_avatars_dynamic_resize', true ) ) :
 
-				$upload_path = wp_upload_dir();
+				$upload_path = $upload_path ?? wp_upload_dir();
 
 				// get path for image by converting URL, unless its already been set, thanks to using media library approach
 				if ( ! isset( $avatar_full_path ) ) {
@@ -464,7 +467,7 @@ class Simple_Local_Avatars {
 							$saved     = $editor->save( $dest_file );
 							if ( ! is_wp_error( $saved ) ) {
 								// Transform the destination file path into URL.
-								$dest_file_url = '';
+								$dest_file_url = $local_avatars['full'];
 								if ( false !== strpos( $dest_file, $upload_path['basedir'] ) ) {
 									$dest_file_url = str_replace( $upload_path['basedir'], $upload_path['baseurl'], $dest_file );
 								} elseif ( is_multisite() && false !== strpos( $dest_file, ABSPATH . 'wp-content/uploads' ) ) {

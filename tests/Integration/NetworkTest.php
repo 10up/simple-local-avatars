@@ -241,6 +241,42 @@ class NetworkTest extends AvatarTestCase {
 	}
 
 	/**
+	 * A shared size uses the origin site's upload URL even when requested elsewhere.
+	 *
+	 * @group ms-required
+	 *
+	 * @since x.x.x
+	 */
+	public function test_shared_size_uses_origin_upload_url(): void {
+		$user_id = self::factory()->user->create();
+		$site_id = self::factory()->blog->create();
+		$plugin  = $this->plugin();
+		$plugin->assign_new_user_avatar( $this->create_image( $user_id ), $user_id );
+		$this->store_size( 'simple_local_avatar', $user_id, '' );
+
+		$origin_id = get_current_blog_id();
+		$filter    = static function ( $uploads ) use ( $origin_id ) {
+			if ( get_current_blog_id() === $origin_id ) {
+				$uploads['baseurl'] = 'https://example.org/origin-media';
+			}
+			return $uploads;
+		};
+		add_filter( 'upload_dir', $filter );
+		switch_to_blog( $site_id );
+		try {
+			foreach ( array( 48, 96 ) as $size ) {
+				$url = $plugin->get_simple_local_avatar_url( $user_id, $size );
+				$this->assertSame( $site_id, get_current_blog_id() );
+				$this->assertStringStartsWith( 'https://example.org/origin-media/', $url );
+				$this->assertSame( $url, get_user_meta( $user_id, 'simple_local_avatar', true )[ $size ] );
+			}
+		} finally {
+			restore_current_blog();
+			remove_filter( 'upload_dir', $filter );
+		}
+	}
+
+	/**
 	 * With sharing off, a site keeps its own avatars: one set there isn't
 	 * served on a sharing site, and a shared avatar isn't served there.
 	 *
