@@ -36,12 +36,12 @@ async function globalSetup( config: FullConfig ) {
 	await requestUtils.setupRest();
 
 	/*
-	 * The plugin stays "active" but does nothing when its Composer-installed
-	 * 10up-lib/ directory is missing. Its REST field only exists once it runs.
+	 * The plugin stays "active" but does nothing on a PHP version it does not
+	 * support. Its REST field only exists once it runs.
 	 */
 	if ( undefined === ( await getAvatar( requestUtils, false ) ) ) {
 		throw new Error(
-			'Simple Local Avatars is not loaded. Run `composer install` (10up-lib/ is missing).'
+			'Simple Local Avatars is not loaded. Check that it is active and that the PHP version is supported.'
 		);
 	}
 

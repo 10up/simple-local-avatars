@@ -15,28 +15,32 @@
  * @package           SimpleLocalAvatars
  */
 
-if ( is_readable( __DIR__ . '/10up-lib/wp-compat-validation-tool/src/Validator.php' ) ) {
-	// Release packages bundle the validator under a namespace of their own.
-	require_once __DIR__ . '/10up-lib/wp-compat-validation-tool/src/Validator.php';
+define( 'SLA_MINIMUM_PHP_VERSION', '8.2' );
 
-	$compat_checker = new \SimpleLocalAvatarsValidator\Validator();
-} elseif ( class_exists( 'WP_Compat_Validation_Tool\Validator' ) ) {
-	/*
-	 * A site that installs the plugin with Composer has no bundled copy, because
-	 * Composer does not run a dependency's scripts or apply its installer paths.
-	 * The site's autoloader provides the validator instead.
-	 */
-	$compat_checker = new \WP_Compat_Validation_Tool\Validator();
-} else {
+/*
+ * Stop on PHP versions the plugin does not support, before loading code that
+ * needs a newer one. This file has to keep parsing on those versions.
+ */
+if ( version_compare( PHP_VERSION, SLA_MINIMUM_PHP_VERSION, '<' ) ) {
+	add_action( 'admin_notices', 'simple_local_avatars_php_version_notice' );
 	return;
 }
 
-$compat_checker
-	->set_plugin_name( 'Simple Local Avatars' )
-	->set_php_min_required_version( '8.2' );
-
-if ( ! $compat_checker->is_plugin_compatible() ) {
-	return;
+/**
+ * Shows an admin notice when the site's PHP version is not supported.
+ */
+function simple_local_avatars_php_version_notice() {
+	?>
+	<div class="notice notice-error">
+		<p><strong><?php esc_html_e( 'Simple Local Avatars error:', 'simple-local-avatars' ); ?></strong></p>
+		<p>
+			<?php
+			// translators: %s: PHP version
+			printf( esc_html__( 'The minimum PHP version required is %s', 'simple-local-avatars' ), esc_html( SLA_MINIMUM_PHP_VERSION ) );
+			?>
+		</p>
+	</div>
+	<?php
 }
 
 define( 'SLA_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );

@@ -8,15 +8,6 @@
 define( 'TESTS_REPO_ROOT_DIR', dirname( __DIR__ ) );
 
 /*
- * The plugin silently does nothing when the Composer-installed 10up-lib/
- * directory is missing, which would let tests run against an inactive plugin.
- */
-if ( ! is_readable( TESTS_REPO_ROOT_DIR . '/10up-lib/wp-compat-validation-tool/src/Validator.php' ) ) {
-	fwrite( STDERR, "10up-lib/ is missing. Run `composer install` before running the tests.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
-	exit( 1 );
-}
-
-/*
  * The multisite run (npm run test:php:multisite) treats the plugin as network
  * activated, so the network settings (mode, enforced options, shared avatars)
  * are exercised. The plugin is loaded as a must-use plugin below, which never
