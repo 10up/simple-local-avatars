@@ -20,7 +20,7 @@
 	},
 	"require": {
 		"php": ">=8.2",
-		"10up/wp-compat-validation-tool": "dev-trunk"
+		"composer/installers": "^2.2"
 	},
 	"require-dev": {
 		"10up/phpcs-composer": "dev-trunk",
@@ -35,30 +35,13 @@
 		"lint-fix": [
 			"phpcbf ."
 		],
-		"phpcs:compat": "vendor/bin/phpcs simple-local-avatars.php includes --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-",
-		"post-install-cmd": [
-			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator"
-		],
-		"post-update-cmd": [
-			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh SimpleLocalAvatarsValidator"
-		]
+		"phpcs:compat": "vendor/bin/phpcs simple-local-avatars.php includes --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-"
 	},
 	"minimum-stability": "dev",
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"composer/installers": true
-		}
-	},
-	"repositories": [
-		{
-			"type": "git",
-			"url": "https://github.com/10up/wp-compat-validation-tool.git"
-		}
-	],
-	"extra": {
-		"installer-paths": {
-			"./{$name}/": ["10up/wp-compat-validation-tool"]
 		}
 	}
 }
