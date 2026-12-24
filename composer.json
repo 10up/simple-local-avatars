@@ -19,7 +19,8 @@
 		"source": "https://github.com/10up/simple-local-avatars"
 	},
 	"require": {
-		"php": ">=8.2"
+		"php": ">=8.2",
+		"composer/installers": "^2.2"
 	},
 	"require-dev": {
 		"10up/phpcs-composer": "dev-trunk",
@@ -39,7 +40,8 @@
 	"minimum-stability": "dev",
 	"config": {
 		"allow-plugins": {
-			"dealerdirect/phpcodesniffer-composer-installer": true
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"composer/installers": true
 		}
 	}
 }
